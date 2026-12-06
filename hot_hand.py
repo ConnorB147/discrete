@@ -1,3 +1,5 @@
+"""Hot hand study: fetch ESPN 3PT shot sequences, then test each player with Markov chains of order 1-3."""
+
 import requests
 import json
 from datetime import date, timedelta
@@ -78,7 +80,7 @@ def get_all_game_ids(start_year=2000, end_year=2025, max_workers=20):
         print(f"  -> {before_dedup} raw, {after_dedup} after dedup")
         all_games[season_key] = season_ids
 
-        with open("game_ids.json", "w") as f:
+        with open("data/game_ids.json", "w") as f:
             json.dump(dict(sorted(all_games.items())), f, indent=2)
 
     total = sum(len(ids) for ids in all_games.values())
@@ -151,7 +153,7 @@ def get_all_shot_strings(all_game_ids, max_workers=10):
         print(f"\nProcessing season {season_key} ({len(game_ids)} games)...")
         results_by_season[season_key] = process_season(season_key, game_ids, max_workers)
 
-        with open("shot_strings.json", "w") as f:
+        with open("data/shot_strings.json", "w") as f:
             json.dump(results_by_season, f, indent=2)
         print(f"  Saved.")
 
@@ -296,7 +298,7 @@ def print_hot_hand_results(results, top_n=20, order=1):
 def filter_hot_hand(min_effect=None, max_effect=None, min_attempts=None,
                     significant_only=False, top_n=None, order=1):
 
-    with open("hot_hand_results.json", "r") as f:
+    with open("data/hot_hand_results.json", "r") as f:
         results = json.load(f)
 
     order_key = f"order_{order}"
@@ -344,7 +346,7 @@ if __name__ == "__main__":
 
     # --- Step 1: Get game IDs (skip if already saved) ---
     try:
-        with open("game_ids.json", "r") as f:
+        with open("data/game_ids.json", "r") as f:
             all_game_ids = json.load(f)
         print(f"Loaded game_ids.json ({sum(len(v) for v in all_game_ids.values())} games)")
     except FileNotFoundError:
@@ -353,7 +355,7 @@ if __name__ == "__main__":
 
     # --- Step 2: Get shot strings (skip if already saved) ---
     try:
-        with open("shot_strings.json", "r") as f:
+        with open("data/shot_strings.json", "r") as f:
             results_by_season = json.load(f)
         print("Loaded shot_strings.json")
     except FileNotFoundError:
@@ -364,7 +366,7 @@ if __name__ == "__main__":
     print("\nRunning hot hand analysis...")
     results = analyze_hot_hand(results_by_season, min_attempts=50)
 
-    with open("hot_hand_results.json", "w") as f:
+    with open("data/hot_hand_results.json", "w") as f:
         json.dump(results, f, indent=2)
     print("Saved to hot_hand_results.json")
 

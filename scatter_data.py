@@ -1,3 +1,5 @@
+"""Turn data/hot_hand_results.json into per-order scatter data (data/scatter_data_order{1,2,3}.json)."""
+
 import json
 import requests
 import base64
@@ -30,7 +32,7 @@ def get_player_headshot(player_name, cache={}):
     cache[player_name] = None
     return None
 
-def build_scatter_data(results_path="hot_hand_results.json", order=1, min_attempts=50, fetch_headshots=False, max_workers=10):
+def build_scatter_data(results_path="data/hot_hand_results.json", order=1, min_attempts=50, fetch_headshots=False, max_workers=10):
     """
     Build scatter plot data from hot_hand_results.json.
     
@@ -81,7 +83,7 @@ def build_scatter_data(results_path="hot_hand_results.json", order=1, min_attemp
         print(f"  Found headshots for {found}/{len(points)} players")
 
     # Save to JSON for use in chart
-    output_path = f"scatter_data_order{order}.json"
+    output_path = f"data/scatter_data_order{order}.json"
     with open(output_path, "w") as f:
         json.dump(points, f, indent=2)
     print(f"Saved {len(points)} players to {output_path}")
@@ -91,17 +93,19 @@ def build_scatter_data(results_path="hot_hand_results.json", order=1, min_attemp
 
 # --- Run it ---
 if __name__ == "__main__":
-    points = build_scatter_data(
-        results_path="hot_hand_results.json",
-        order=3,
-        min_attempts=50,
-        fetch_headshots=False   # set False to skip headshot fetching
-    )
+    for order in (1, 2, 3):
+        points = build_scatter_data(
+            results_path="data/hot_hand_results.json",
+            order=order,
+            min_attempts=50,
+            fetch_headshots=False   # set True to look up player headshots on ESPN (slow)
+        )
 
-    # Quick summary
-    positive = sum(1 for p in points if p["effect"] > 0)
-    negative = sum(1 for p in points if p["effect"] < 0)
-    significant = sum(1 for p in points if p["significant"])
-    print(f"\nPositive effect: {positive} players")
-    print(f"Negative effect: {negative} players")
-    print(f"Significant (p<0.05): {significant} players")
+        # Quick summary
+        positive = sum(1 for p in points if p["effect"] > 0)
+        negative = sum(1 for p in points if p["effect"] < 0)
+        significant = sum(1 for p in points if p["significant"])
+        print(f"\nOrder {order}:")
+        print(f"Positive effect: {positive} players")
+        print(f"Negative effect: {negative} players")
+        print(f"Significant (p<0.05): {significant} players\n")

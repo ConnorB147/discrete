@@ -1,3 +1,5 @@
+"""Build the interactive scatter chart (hot_hand_scatter.html) from the per-order scatter data."""
+
 import json
 import math
 import os
@@ -9,13 +11,13 @@ def generate_scatter_html(
 ):
     """
     data_paths: dict mapping order to file path, e.g.
-        {1: "scatter_data_order1.json", 2: "scatter_data_order2.json", 3: "scatter_data_order3.json"}
+        {1: "data/scatter_data_order1.json", 2: "data/scatter_data_order2.json", 3: "data/scatter_data_order3.json"}
     """
     if data_paths is None:
         data_paths = {
-            1: "scatter_data_order1.json",
-            2: "scatter_data_order2.json",
-            3: "scatter_data_order3.json"
+            1: "data/scatter_data_order1.json",
+            2: "data/scatter_data_order2.json",
+            3: "data/scatter_data_order3.json"
         }
 
     all_data = {}
@@ -381,9 +383,9 @@ render();
 if __name__ == "__main__":
     generate_scatter_html(
         data_paths={
-            1: "scatter_data_order1.json",
-            2: "scatter_data_order2.json",
-            3: "scatter_data_order3.json"
+            1: "data/scatter_data_order1.json",
+            2: "data/scatter_data_order2.json",
+            3: "data/scatter_data_order3.json"
         },
         output_path="hot_hand_scatter.html"
     )
